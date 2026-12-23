@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[ASH] FamilyUnited — Whiteout Survival İttifak Portalı</title>
+  <style>
+    :root {
+      --bg-dark: #09111e;
+      --bg-card: #101d32;
+      --bg-card-hover: #152540;
+      --border: #1e3557;
+      --accent-ice: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-founder: #a855f7;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: radial-gradient(circle at top, #122645 0%, var(--bg-dark) 65%); color: var(--text-main); min-height: 100vh; padding-bottom: 60px; }
+    
+    /* Header */
+    header {
+      background: rgba(9, 17, 30, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .tag-badge {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      letter-spacing: 1px;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+    }
+    .brand h1 { font-size: 1.45rem; letter-spacing: 0.5px; }
+    .brand p { font-size: 0.85rem; color: var(--text-muted); }
+    .leadership-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+    }
+    .role-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+    }
+    .role-r5 { border-color: var(--accent-gold); color: #fcd34d; }
+    .role-r4 { border-color: var(--accent-ice); color: #7dd3fc; }
+    .role-founder { border-color: var(--accent-founder); color: #d8b4fe; }
+
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .utc-clock {
+      background: #0d192b;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: var(--accent-ice);
+    }
+    .status-badge {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #16243b;
+    }
+    .status-officer { border-color: var(--accent-gold); color: #fcd34d; background: rgba(245, 158, 11, 0.12); }
+    .status-founder { border-color: var(--accent-founder); color: #e9d5ff; background: rgba(168, 85, 247, 0.16); }
+
+    /* Buttons */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent-ice); color: #061224; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-gold { background: var(--accent-gold); color: #1a1100; }
+    .btn-gold:hover { background: #fbbf24; }
+    .btn-founder { background: var(--accent-founder); color: #fff; }
+    .btn-founder:hover { background: #c084fc; }
+    .btn-green { background: var(--accent-green); color: #031f14; }
+    .btn-red { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-red:hover { background: var(--accent-red); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+
+    /* Backup Reminder Banner */
+    .backup-banner {
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 12px 18px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--accent-gold);
+      border-radius: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Navigation Tabs */
+    .container { max-width: 1200px; margin: 22px auto; padding: 0 20px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border-color: var(--accent-ice);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 8px; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .card p.subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+
+    /* Forms */
+    input, textarea, select {
+      width: 100%;
+      background: #091322;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-ice); }
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+
+    /* Permission visibility */
+    .officer-only, .founder-only { display: none; }
+    body.role-officer .officer-only { display: block; }
+    body.role-founder .officer-only,
+    body.role-founder .founder-only { display: block; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { color: var(--accent-ice); font-weight: 700; background: rgba(0,0,0,0.2); }
+
+    /* Announcements & Changelog */
+    .ann-item {
+      background: #0c1729;
+      border-left: 4px solid var(--accent-ice);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ann-item.urgent { border-left-color: var(--accent-red); }
+    .changelog-box {
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .changelog-item { font-size: 0.86rem; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+    .changelog-item:last-child { border-bottom: none; }
+
+    /* Building Checkboxes */
+    .building-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .b-check {
+      background: #0a1424;
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .b-check input { width: auto; margin: 0; }
+    .b-check.selected { border-color: var(--accent-ice); background: rgba(56, 189, 248, 0.12); }
+
+    /* Roster Output */
+    .roster-box {
+      background: #0a1424;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .roster-box h4 { color: var(--accent-gold); margin-bottom: 8px; font-size: 1rem; }
+    .chat-preview {
+      background: #050b14;
+      border: 1px dashed var(--accent-ice);
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      color: #bae6fd;
+      margin-top: 10px;
+    }
+
+    /* Guide bullets */
+    .guide-list { padding-left: 18px; }
+    .guide-list li { margin-bottom: 9px; line-height: 1.5; font-size: 0.92rem; color: #e2e8f0; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .role-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .role-tab {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #091322;
+      color: var(--text-muted);
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .role-tab.active-officer { border-color: var(--accent-gold); color: #fcd34d; background: rgba(245, 158, 11, 0.14); }
+    .role-tab.active-founder { border-color: var(--accent-founder); color: #e9d5ff; background: rgba(168, 85, 247, 0.18); }
+  </style>
+<style>@media(max-width:600px){.card{overflow-x:auto}.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}.role-pill{white-space:normal}}</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="tag-badge">[ASH]</div>
+      <div>
+        <h1>FAMILY UNITED</h1>
+        <p>Whiteout Survival İttifak Komuta &amp; Strateji Merkezi</p>
+        <div class="leadership-bar" id="leadershipDisplay"></div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="utc-clock" id="utcClock">UTC: --:--:--</div>
+      <div class="status-badge" id="viewBadge">👁 Oyuncu Görünümü (Salt Okunur)</div>
+      <button class="btn-gold" onclick="openAdminModal()">🔒 Yönetim Girişi</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Otomatik Yedekleme Hatırlatıcısı -->
+  <div class="backup-banner" id="backupBanner">
+    <div>
+      <strong>⚠️ Yedekleme Hatırlatıcısı:</strong> Son yedeklemenin üzerinden 3 günden fazla geçti veya yeni veriler eklendi. Veri kaybını önlemek için yedeğinizi indirmeniz önerilir.
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-gold" onclick="exportBackup()">📥 Şimdi Yedek İndir (.json)</button>
+      <button class="btn-ghost" onclick="dismissBackupBanner()">Daha Sonra</button>
+    </div>
+  </div>
+
+  <!-- Sekmeler -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-general', this)">🏠 Genel &amp; Duyurular</button>
+    <button class="tab-btn" onclick="switchTab('tab-foundry', this)">⚒ Dökümhane Savaşı</button>
+    <button class="tab-btn" onclick="switchTab('tab-canyon', this)">🏔 Kanyon Çatışması</button>
+    <button class="tab-btn" onclick="switchTab('tab-guides', this)">📚 Etkinlik &amp; Kahraman Rehberi</button>
+    <button class="tab-btn" onclick="switchTab('tab-codes', this)">🎁 Hediye Kodları</button>
+  </div>
+
+  <!-- 1. GENEL & DUYURULAR -->
+  <div id="tab-general" class="tab-panel active">
+    <div class="card">
+      <h2>📢 İttifak Duyuruları</h2>
+      <p class="subtitle">R5 ve R4 yönetimi tarafından yayınlanan güncel emirler ve bilgilendirmeler.</p>
+      <div id="announcementsList"></div>
+
+      <div class="officer-only" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);">
+        <h3 style="font-size:1rem; margin-bottom:10px; color:var(--accent-gold);">➕ Yeni Duyuru Yayınla (R4/R5 &amp; Kurucu)</h3>
+        <input type="text" id="annTitle" placeholder="Duyuru Başlığı (Örn: Ayı Tuzağı Saat Değişikliği)" />
+        <textarea id="annBody" rows="3" placeholder="Duyuru detaylarını buraya yazın..."></textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <select id="annPriority" style="max-width:220px; margin-bottom:0;">
+            <option value="normal">Normal Duyuru</option>
+            <option value="urgent">🚨 Acil / Kritik Emir</option>
+          </select>
+          <button class="btn-primary" onclick="addAnnouncement()">Duyuruyu Yayınla</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⏰ Etkinlik Takvimi (UTC)</h2>
+      <p class="subtitle">Oyun içi sunucu saatine (UTC) göre haftalık ittifak programımız.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Etkinlik</th>
+            <th>Gün / Periyot</th>
+            <th>Saat (UTC)</th>
+            <th>Not</th>
+            <th class="officer-only">İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleTableBody"></tbody>
+      </table>
+
+      <div class="officer-only" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);">
+        <h3 style="font-size:1rem; margin-bottom:10px; color:var(--accent-gold);">➕ Takvime Etkinlik Ekle</h3>
+        <div class="grid-2">
+          <input type="text" id="evName" placeholder="Etkinlik Adı (Örn: Ayı Tuzağı)" />
+          <input type="text" id="evDay" placeholder="Gün / Periyot (Örn: Her 2 Günde Bir)" />
+          <input type="text" id="evTime" placeholder="Saat (Örn: 19:00 UTC)" />
+          <input type="text" id="evNote" placeholder="Kısa Not (Örn: 10 dk önce toplanın)" />
+        </div>
+        <button class="btn-primary" onclick="addEvent()">Takvime Ekle</button>
+      </div>
+    </div>
+
+    <!-- Sürüm Notları / Changelog -->
+    <div class="card">
+      <h2>🛠 Sistem Sürüm Notları (Changelog)</h2>
+      <p class="subtitle">Portal altyapısı ve yetki sisteminde yapılan son güncellemeler.</p>
+      <div class="changelog-box" id="changelogList"></div>
+
+      <div class="founder-only" style="margin-top: 14px;">
+        <div style="display:flex; gap:10px;">
+          <input type="text" id="newChangelogText" placeholder="Yeni sürüm notu ekle (Sadece Kurucu feednatör)..." style="margin-bottom:0;" />
+          <button class="btn-founder" onclick="addChangelog()">Ekle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. DÖKÜMHANE SAVAŞI -->
+  <div id="tab-foundry" class="tab-panel">
+    <div class="card officer-only">
+      <h2>🤖 Dökümhane Otomatik Kadro &amp; Bina Dağıtım Sistemi (Seçimli Bina)</h2>
+      <p class="subtitle">Açmak istediğiniz binaları (1 ile 11 bina arası) kendiniz işaretleyin; sistem en güçlüleri <strong>Bina Lideri</strong> yapar, kalan tüm oyuncuları <strong>Destek Ekibi</strong> olarak otomatik yerleştirir.</p>
+      
+      <label>1. Açılacak Dökümhane Binalarını Seçin (<span id="selectedBuildingCount">5</span>/11 Seçili):</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn-ghost" onclick="applyBuildingPreset(3)">3 Bina (Az Kadro)</button>
+        <button class="btn-ghost" onclick="applyBuildingPreset(5)">5 Bina (Meta)</button>
+        <button class="btn-ghost" onclick="applyBuildingPreset(7)">7 Bina (Geniş)</button>
+        <button class="btn-ghost" onclick="applyBuildingPreset(11)">Tümü (11)</button>
+      </div>
+      <div class="building-grid" id="foundryBuildingsGrid"></div>
+
+      <label style="margin-top:12px;">2. Katılımcı Listesi (Güçlüden Zayıfa Doğru - Her Satıra 1 İsim):</label>
+      <textarea id="foundryPlayers" rows="7" placeholder="Örnek:&#10;Angel of death&#10;panda&#10;busenyx&#10;feednatör&#10;Oyuncu5&#10;Oyuncu6"></textarea>
+      <button class="btn-gold" onclick="generateFoundryRoster()">⚡ Seçili Binalara Lider &amp; Destek Yerleştir &amp; Yayınla</button>
+    </div>
+
+    <div class="card">
+      <h2>⚔ Aktif Dökümhane Kadrosu ve Bina Görevlendirmeleri</h2>
+      <p class="subtitle">R4/R5 yönetimi tarafından onaylanan güncel bina liderleri ve altlarına atanan destek ekipleri.</p>
+      <div id="foundryRosterDisplay" class="grid-3">
+        <p style="color:var(--text-muted);">Henüz Dökümhane kadrosu yayınlanmadı.</p>
+      </div>
+
+      <div style="margin-top:16px;">
+        <strong>Oyun İçi Duyuru / İttifak Mesajı Önizlemesi:</strong>
+        <button class="btn-ghost" style="margin-left:8px; padding:5px 10px; font-size:0.8rem;" onclick="copyText('foundryChatText')">📋 Oyun İçi Sohbet Mesajını Kopyala</button>
+        <div class="chat-preview" id="foundryChatText">Kadro yayınlandığında oyun içi mesaj burada hazır olacak.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⚒ Dökümhane Savaşı (Foundry) Altın Kurallar</h2>
+      <p class="subtitle">Pro toplulukların en yüksek kazanma oranına sahip 3 aşamalı taktiği.</p>
+      <ul class="guide-list">
+        <li><strong>Lider &amp; Destek Görevi:</strong> Bina liderleri içeride ralliyi tutarken, altlarına atanan destek oyuncuları 2. ve 3. kıtalarıyla binaya <strong>Takviye (Reinforce)</strong> atar (ilk sıraya Patrick, Sergey veya Walis Bokan koyarak) ve etraftaki puan baloncuklarını toplar.</li>
+        <li><strong>Bina Öncelik Sırası:</strong> Silah Atölyeleri (3. Faz) &gt; Kazan Dairesi (Boiler Room - Ele geçirme süresini %50 kısaltır) &gt; Cephane Deposu (Munitions - +%15 Hasar / -%15 Düşman Hasarı) &gt; Prototip Tesisleri &gt; İmparatorluk Dökümhanesi (15. dk açılır).</li>
+        <li><strong>İlk 15 Dakika (Faz 1):</strong> Merkez kapalıdır. Tüm güçle <strong>Kazan Dairesi</strong>, <strong>Transit İstasyonu</strong> (ışınlanma bekleme süresini %50 azaltır) ve <strong>2 Prototip</strong> binasını tutun.</li>
+        <li><strong>15. Dakika (Faz 2):</strong> İmparatorluk Dökümhanesi ve Cephane Deposu açılır. En güçlü ralliler merkeze girer.</li>
+        <li><strong>Asker İyileştirme İpucu:</strong> Savaş sonunda tüm askerler otomatik iyileşir. Savaş sırasında askeriniz biterse savaş alanından çıkıp <strong>12 dakika</strong> beklerseniz ordunuz tamamen iyileşir.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. KANYON ÇATIŞMASI -->
+  <div id="tab-canyon" class="tab-panel">
+    <div class="card officer-only">
+      <h2>🤖 Kanyon Çatışması Otomatik 3 Kulvar &amp; Muhafız (Guardian) Dağıtımı</h2>
+      <p class="subtitle">Sistem en güçlü oyuncuyu <strong>Orta Kulvara (Frozen Citadel)</strong>, diğer güçlüleri ise <strong>Sol ve Sağ Kulvarlara</strong> lider ve <strong>Guardian (Muhafız)</strong> olarak otomatik yerleştirir.</p>
+      <label>Katılımcı Listesi (Güçlüden Zayıfa Doğru - Max 30 Kişi - Her Satıra 1 İsim):</label>
+      <textarea id="canyonPlayers" rows="8" placeholder="En güçlü oyuncudan başlayarak alt alta isimleri yazın..."></textarea>
+      <button class="btn-gold" onclick="generateCanyonRoster()">🏔 3 Kulvara Otomatik Yerleştir &amp; Yayınla</button>
+    </div>
+
+    <div class="card">
+      <h2>🏔 Aktif Kanyon Kadrosu ve Kulvar Görevlendirmeleri</h2>
+      <p class="subtitle">R4/R5 yönetimi tarafından onaylanan 3 kulvar dağılımı ve Muhafız (Guardian) atamaları.</p>
+      <div id="canyonRosterDisplay" class="grid-3">
+        <p style="color:var(--text-muted);">Henüz Kanyon kadrosu yayınlanmadı.</p>
+      </div>
+
+      <div style="margin-top:16px;">
+        <strong>Oyun İçi Duyuru / İttifak Mesajı Önizlemesi:</strong>
+        <button class="btn-ghost" style="margin-left:8px; padding:5px 10px; font-size:0.8rem;" onclick="copyText('canyonChatText')">📋 Oyun İçi Sohbet Mesajını Kopyala</button>
+        <div class="chat-preview" id="canyonChatText">Kadro yayınlandığında oyun içi mesaj burada hazır olacak.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏔 Kanyon Çatışması (Canyon Clash) Taktikleri</h2>
+      <p class="subtitle">3 ittifaklı (Stormage, Flame Guard, Ice Guard) haritada yakıt ve köprü kontrolü.</p>
+      <ul class="guide-list">
+        <li><strong>3 Takım Kuralı:</strong> 30 oyuncu 3 kola ayrılır. Her kolda en az 2 güçlü oyuncu, Orta Kulvarda ittifakın en güçlü oyuncusu bulunur.</li>
+        <li><strong>Yakıt (Fuel) Yönetimi:</strong> Her oyuncu 300 yakıtla başlar. İlk yarıda gereksiz ışınlanma/canlandırma ile yakıt yakmayın; 2. ve 3. aşamaya saklayın.</li>
+        <li><strong>Muhafız (Guardian) Ataması:</strong> R4/R5 ele geçirilen yüksek seviyeli binalara en aktif/güçlü oyuncuları <em>Guardian</em> olarak atamalıdır; bu sayede dakikada ekstra yakıt kazanırlar.</li>
+        <li><strong>Köprü ve Hisar Kilidi:</strong> Faz 1'de kendi bölgenizi kapatıp rakip köprü başlarını tutun. Faz 2'de kendi Hisarınızı (Fortress), Faz 3'te ise merkezdeki <strong>Frozen Citadel</strong>'i (son saniye tutuşu +50.000 ekstra puan verir) alın.</li>
+        <li><strong>Kahraman Uyarısı:</strong> Kanyon'da 3 kıta (squad) kurulur. Savaş becerisi olmayan <strong>Gina</strong> kesinlikle kullanılmamalıdır.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 4. ETKİNLİK & KAHRAMAN REHBERİ -->
+  <div id="tab-guides" class="tab-panel">
+    <div class="card">
+      <h2>🐻 Ayı Tuzağı (Bear Trap) Meta Dizilimleri</h2>
+      <p class="subtitle">Maksimum hasar için Ralli Lideri ve Katılımcı (Joiner) kuralları.</p>
+      <ul class="guide-list">
+        <li><strong>Ralli Lideri Kahramanları:</strong> En yüksek saldırı istatistiğine sahip kahramanlar (Örn: Jeronimo/Hector + Mia + En güçlü Nişancı).</li>
+        <li><strong>Katılımcı (Joiner) İlk Kahraman Kuralı:</strong> Ralliye katılırken sol baştaki (1. sıradaki) kahramanın sağ üst keşif becerisi ralliye eklenir. Sadece <strong>Jessie, Jasser, Seo-yoon veya Jeronimo</strong> ilk sıraya konulmalıdır.</li>
+        <li><strong>Asker Oranı:</strong> Ayı hasar vurmadığı için Piyade düşük, Nişancı yüksek tutulur (Önerilen: <strong>%10 Piyade / %10 Mızrakçı / %80 Nişancı</strong>).</li>
+        <li><strong>Ok Başı Bağışı:</strong> Tuzak seviyesi 5'e (+%25 saldırı) ulaşana kadar Intel görevlerinden gelen Patlayıcı Ok Başlarını bağışlayın.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>🏰 Sunfire Kalesi &amp; Çılgın Joe (Crazy Joe)</h2>
+      <p class="subtitle">Savunma ve ralli koordinasyon standartları.</p>
+      <ul class="guide-list">
+        <li><strong>Kale Saldırı / Savunma Oranı:</strong> Saldırıda <strong>%50 Piyade / %20 Mızrakçı / %30 Nişancı</strong>; Savunmada ise <strong>%60 Piyade / %40 Mızrakçı / %0 Nişancı</strong> kullanın.</li>
+        <li><strong>Savunma Katılımcıları (Joiners):</strong> Kale ve Dökümhane savunmasında ilk sıraya <strong>Patrick, Sergey veya Walis Bokan</strong> koyun.</li>
+        <li><strong>Çılgın Joe (20 Dalga):</strong> 7, 14 ve 17. dalgalar sadece çevrimiçi oyunculara gelir. 10. ve 20. dalgalar İttifak Karargahına (HQ) saldırır; HQ'ya en yüksek ralli kapasiteli lider girmelidir.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 5. HEDİYE KODLARI -->
+  <div id="tab-codes" class="tab-panel">
+    <div class="card">
+      <h2>🎁 Güncel Whiteout Survival Hediye Kodları</h2>
+      <p class="subtitle">Kodu kopyalayıp oyun içi Ayarlar &gt; Hediye Kodu menüsünden kullanabilirsiniz.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Kod</th>
+            <th>Ödül İçeriği</th>
+            <th>Durum</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="codesTableBody"></tbody>
+      </table>
+
+      <div class="officer-only" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);">
+        <h3 style="font-size:1rem; margin-bottom:10px; color:var(--accent-gold);">➕ Yeni Hediye Kodu Ekle (R4/R5 &amp; Kurucu)</h3>
+        <div class="grid-2">
+          <input type="text" id="newCode" placeholder="Hediye Kodu (Örn: WOS2026)" />
+          <input type="text" id="newCodeReward" placeholder="Ödül İçeriği (Örn: 500 Elmas + Hızlandırma)" />
+        </div>
+        <button class="btn-primary" onclick="addGiftCode()">Kodu Listeye Ekle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- YÖNETİM & KURUCU MODALI -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="font-size:1.15rem;">🔐 [ASH] Yönetim &amp; Kurucu Girişi</h3>
+      <button class="btn-ghost" style="padding:4px 10px;" onclick="closeAdminModal()">✕</button>
+    </div>
+
+    <!-- Giriş Yapılmamışsa -->
+    <div id="loginFormSection">
+      <label>Giriş Katmanı Seçin:</label>
+      <div class="role-selector">
+        <div class="role-tab active-officer" id="tabSelectOfficer" onclick="selectLoginType('officer')">
+          🛡 R4 / R5 Operasyon<br><small style="font-weight:400;">(Angel, panda, busenyx)</small>
+        </div>
+        <div class="role-tab" id="tabSelectFounder" onclick="selectLoginType('founder')">
+          ⚡ Kurucu Teknik Admin<br><small style="font-weight:400;">(Sadece feednatör)</small>
+        </div>
+      </div>
+
+      <label id="passInputLabel">R4 / R5 Ortak Lider Şifresi:</label>
+      <input type="password" id="adminPassInput" placeholder="Şifrenizi girin..." onkeydown="if(event.key==='Enter') loginAdmin()" />
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+        <button class="btn-ghost" onclick="closeAdminModal()">İptal</button>
+        <button class="btn-gold" onclick="loginAdmin()">Giriş Yap</button>
+      </div>
+    </div>
+
+    <!-- Giriş Yapılmışsa -->
+    <div id="adminControlsSection" style="display:none;">
+      <div id="activeRoleNotice" style="padding:10px; border-radius:8px; margin-bottom:14px; font-size:0.88rem; font-weight:600;"></div>
+
+      <!-- Sadece Kurucu (feednatör) Görebilir -->
+      <div id="founderOnlyControls" style="display:none; border-top:1px solid var(--border); padding-top:14px;">
+        <h4 style="color:#d8b4fe; margin-bottom:10px;">👑 R5 &amp; R4 Kadrosunu Düzenle (Kurucu Yetkisi)</h4>
+        <label>R5 Lider Adı:</label>
+        <input type="text" id="editR5Input" />
+        <label>R4 Subayları (Virgülle ayırın):</label>
+        <input type="text" id="editR4Input" />
+        <button class="btn-founder" style="margin-bottom:16px;" onclick="saveLeadership()">💾 R5 &amp; R4 Değişikliklerini Kaydet</button>
+
+        <h4 style="color:#d8b4fe; margin-bottom:8px; border-top:1px solid var(--border); padding-top:12px;">💾 Veri Yedekle &amp; Yeni Sürüme Aktar</h4>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">Tüm duyuru, kadro, lider ve şifre ayarlarınızı tek dosyayla koruyun.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+          <button class="btn-green" onclick="exportBackup()">📥 Yedeği İndir (.json)</button>
+          <label class="btn-ghost" style="margin:0; cursor:pointer;">
+            📤 Yedekten Geri Yükle
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(this)" />
+          </label>
+        </div>
+
+        <h4 style="color:#d8b4fe; margin-bottom:8px; border-top:1px solid var(--border); padding-top:12px;">🔑 Yetki Şifrelerini Güncelle</h4>
+        <label>Yeni R4 / R5 Ortak Lider Şifresi:</label>
+        <input type="password" id="newOfficerPass" placeholder="Değiştirmek istemiyorsanız boş bırakın" />
+        <label>Yeni Kurucu (feednatör) Şifresi:</label>
+        <input type="password" id="newFounderPass" placeholder="Değiştirmek istemiyorsanız boş bırakın" />
+        <button class="btn-primary" onclick="updatePasswords()">Şifreleri Kaydet</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:20px; padding-top:12px; border-top:1px solid var(--border);">
+        <button class="btn-red" onclick="logoutAdmin()">🚪 Oturumu Kapat (Salt Okunur)</button>
+        <button class="btn-ghost" onclick="closeAdminModal()">Paneli Kapat</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'ash_family_united_v3_data';
+  const ALL_FOUNDRY_BUILDINGS = [
+    { id: 'boiler', name: 'Kazan Dairesi (Boiler Room)', default: true },
+    { id: 'transit', name: 'Transit İstasyonu', default: true },
+    { id: 'proto1', name: 'Prototip Tesisi 1', default: true },
+    { id: 'proto2', name: 'Prototip Tesisi 2', default: true },
+    { id: 'foundry', name: 'İmparatorluk Dökümhanesi (Merkez)', default: true },
+    { id: 'munitions', name: 'Cephane Deposu (Munitions)', default: false },
+    { id: 'weapon1', name: 'Silah Atölyesi 1', default: false },
+    { id: 'weapon2', name: 'Silah Atölyesi 2', default: false },
+    { id: 'repair1', name: 'Onarım Tesisi 1', default: false },
+    { id: 'repair2', name: 'Onarım Tesisi 2', default: false },
+    { id: 'mercenary', name: 'Paralı Asker Kampı', default: false }
+  ];
+
+  const defaultData = {
+    r5: 'Angel of death',
+    r4s: ['panda', 'busenyx', 'feednatör'],
+    founder: 'feednatör',
+    officerPass: 'ash2026',
+    founderPass: 'feed2026',
+    lastBackupTime: Date.now() - (4 * 24 * 60 * 60 * 1000),
+    announcements: [
+      { id: 1, title: 'Dökümhane & Kanyon Katılımı', body: 'Etkinliklerden 30 dakika önce kadro listeleri bu portalda yayınlanacaktır. Lütfen bina ve kulvar liderlerinizi kontrol edin.', priority: 'urgent', date: '23.12.2026' },
+      { id: 2, title: 'Ayı Tuzağı Ralli Kuralı', body: 'Rallilere katılırken ilk kahraman olarak sadece Jessie, Jasser veya Seo-yoon koyun.', priority: 'normal', date: '22.12.2026' }
+    ],
+    schedule: [
+      { id: 1, name: 'Ayı Tuzağı (Bear Trap)', day: 'Her 2 Günde Bir', time: '19:00 UTC', note: 'Sadece Jessie / Jasser ilk sıra' },
+      { id: 2, name: 'Dökümhane Savaşı (Foundry)', day: 'Pazar', time: '14:00 / 19:00 UTC', note: 'Kadro 1 saat önce açıklanır' },
+      { id: 3, name: 'Kanyon Çatışması (Canyon)', day: 'Cumartesi', time: '14:00 / 19:00 UTC', note: '3 Kulvar dağıtımı zorunlu' }
+    ],
+    codes: [
+      { id: 1, code: 'WOS2026', reward: 'Elmas, Hızlandırma ve Kaynak Sandığı', status: 'Aktif' }
+    ],
+    changelog: [
+      'v3.1 — 3 Katmanlı Yetki Sistemi (Oyuncu / R4-R5 Operasyon / Kurucu Teknik Admin) eklendi.',
+      'v3.1 — Kurucu feednatör için özel yönetim ekranı ve otomatik yedekleme hatırlatıcısı aktif edildi.',
+      'v3.0 — Dökümhane seçimli bina sistemi ve Kanyon 3 kulvar + Guardian dağıtımı eklendi.'
+    ],
+    foundryRoster: null,
+    canyonRoster: null
+  };
+
+  let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+  let currentRole = sessionStorage.getItem('ash_active_role') || 'viewer';
+  let selectedLoginType = 'officer';
+
+  function saveData(markDirty = true) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    if (markDirty) checkBackupReminder();
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getUTCHours()).padStart(2, '0');
+    const m = String(now.getUTCMinutes()).padStart(2, '0');
+    const s = String(now.getUTCSeconds()).padStart(2, '0');
+    document.getElementById('utcClock').textContent = `UTC: ${h}:${m}:${s}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function applyRoleUI() {
+    document.body.classList.remove('role-officer', 'role-founder');
+    const badge = document.getElementById('viewBadge');
+
+    if (currentRole === 'founder') {
+      document.body.classList.add('role-founder');
+      badge.className = 'status-badge status-founder';
+      badge.textContent = `⚡ Kurucu Admin (${appData.founder})`;
+    } else if (currentRole === 'officer') {
+      document.body.classList.add('role-officer');
+      badge.className = 'status-badge status-officer';
+      badge.textContent = '🛡 R4/R5 Operasyon Modu';
+    } else {
+      badge.className = 'status-badge';
+      badge.textContent = '👁 Oyuncu Görünümü (Salt Okunur)';
+    }
+    renderAll();
+  }
+
+  function renderLeadership() {
+    const r4Html = appData.r4s.map(name => {
+      const isFounder = name.trim().toLowerCase() === appData.founder.toLowerCase();
+      return `<span class="role-pill ${isFounder ? 'role-founder' : 'role-r4'}">${isFounder ? '⚡ Kurucu / R4:' : '🛡 R4:'} <strong>${name.trim()}</strong></span>`;
+    }).join('');
+    document.getElementById('leadershipDisplay').innerHTML = `<span class="role-pill role-r5">👑 R5 Lider: <strong>${appData.r5}</strong></span> ${r4Html}`;
+  }
+
+  function renderAnnouncements() {
+    const list = document.getElementById('announcementsList');
+    if (!appData.announcements.length) {
+      list.innerHTML = '<p style="color:var(--text-muted);">Henüz duyuru bulunmuyor.</p>';
+      return;
+    }
+    list.innerHTML = appData.announcements.map(a => `
+      <div class="ann-item ${a.priority === 'urgent' ? 'urgent' : ''}">
+        <div>
+          <strong style="font-size:1rem; color:${a.priority === 'urgent' ? '#fca5a5' : '#fff'};">${a.priority === 'urgent' ? '🚨 ' : '📌 '}${a.title}</strong>
+          <p style="margin-top:5px; font-size:0.9rem; color:#cbd5e1;">${a.body}</p>
+          <span style="font-size:0.78rem; color:var(--text-muted);">${a.date}</span>
+        </div>
+        <button class="btn-red officer-only" onclick="deleteAnnouncement(${a.id})">Sil</button>
+      </div>
+    `).join('');
+  }
+
+  function addAnnouncement() {
+    const title = document.getElementById('annTitle').value.trim();
+    const body = document.getElementById('annBody').value.trim();
+    const priority = document.getElementById('annPriority').value;
+    if (!title || !body) return alert('Başlık ve içerik girin.');
+    appData.announcements.unshift({
+      id: Date.now(),
+      title,
+      body,
+      priority,
+      date: new Date().toLocaleDateString('tr-TR')
+    });
+    document.getElementById('annTitle').value = '';
+    document.getElementById('annBody').value = '';
+    saveData();
+    renderAnnouncements();
+  }
+
+  function deleteAnnouncement(id) {
+    appData.announcements = appData.announcements.filter(a => a.id !== id);
+    saveData();
+    renderAnnouncements();
+  }
+
+  function renderSchedule() {
+    const tbody = document.getElementById('scheduleTableBody');
+    tbody.innerHTML = appData.schedule.map(ev => `
+      <tr>
+        <td><strong>${ev.name}</strong></td>
+        <td>${ev.day}</td>
+        <td>${ev.time}</td>
+        <td>${ev.note}</td>
+        <td class="officer-only"><button class="btn-red" onclick="deleteEvent(${ev.id})">Sil</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function addEvent() {
+    const name = document.getElementById('evName').value.trim();
+    const day = document.getElementById('evDay').value.trim();
+    const time = document.getElementById('evTime').value.trim();
+    const note = document.getElementById('evNote').value.trim();
+    if (!name || !time) return alert('Etkinlik adı ve saatini girin.');
+    appData.schedule.push({ id: Date.now(), name, day, time, note });
+    ['evName', 'evDay', 'evTime', 'evNote'].forEach(id => document.getElementById(id).value = '');
+    saveData();
+    renderSchedule();
+  }
+
+  function deleteEvent(id) {
+    appData.schedule = appData.schedule.filter(e => e.id !== id);
+    saveData();
+    renderSchedule();
+  }
+
+  function renderChangelog() {
+    document.getElementById('changelogList').innerHTML = appData.changelog.map(item => `<div class="changelog-item">🔹 ${item}</div>`).join('');
+  }
+
+  function addChangelog() {
+    const txt = document.getElementById('newChangelogText').value.trim();
+    if (!txt) return;
+    appData.changelog.unshift(txt);
+    document.getElementById('newChangelogText').value = '';
+    saveData();
+    renderChangelog();
+  }
+
+  function renderCodes() {
+    const tbody = document.getElementById('codesTableBody');
+    tbody.innerHTML = appData.codes.map(c => `
+      <tr>
+        <td><strong style="color:var(--accent-gold); font-family:monospace; font-size:1rem;">${c.code}</strong></td>
+        <td>${c.reward}</td>
+        <td><span style="color:var(--accent-green);">● ${c.status}</span></td>
+        <td>
+          <button class="btn-ghost" style="padding:5px 10px;" onclick="navigator.clipboard.writeText('${c.code}'); alert('Kod kopyalandı: ${c.code}')">📋 Kopyala</button>
+          <button class="btn-red officer-only" style="padding:5px 10px;" onclick="deleteCode(${c.id})">Sil</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function addGiftCode() {
+    const code = document.getElementById('newCode').value.trim();
+    const reward = document.getElementById('newCodeReward').value.trim();
+    if (!code) return alert('Kod girin.');
+    appData.codes.unshift({ id: Date.now(), code, reward: reward || 'Oyun İçi Ödül', status: 'Aktif' });
+    document.getElementById('newCode').value = '';
+    document.getElementById('newCodeReward').value = '';
+    saveData();
+    renderCodes();
+  }
+
+  function deleteCode(id) {
+    appData.codes = appData.codes.filter(c => c.id !== id);
+    saveData();
+    renderCodes();
+  }
+
+  function initFoundryBuildings() {
+    const grid = document.getElementById('foundryBuildingsGrid');
+    grid.innerHTML = ALL_FOUNDRY_BUILDINGS.map(b => `
+      <label class="b-check ${b.default ? 'selected' : ''}">
+        <input type="checkbox" value="${b.name}" ${b.default ? 'checked' : ''} onchange="updateBuildingCount()" />
+        <span>${b.name}</span>
+      </label>
+    `).join('');
+    updateBuildingCount();
+  }
+
+  function updateBuildingCount() {
+    const checks = document.querySelectorAll('#foundryBuildingsGrid input[type="checkbox"]');
+    let count = 0;
+    checks.forEach(c => {
+      c.parentElement.classList.toggle('selected', c.checked);
+      if (c.checked) count++;
+    });
+    document.getElementById('selectedBuildingCount').textContent = count;
+  }
+
+  function applyBuildingPreset(n) {
+    const checks = document.querySelectorAll('#foundryBuildingsGrid input[type="checkbox"]');
+    checks.forEach((c, idx) => c.checked = idx < n);
+    updateBuildingCount();
+  }
+
+  function generateFoundryRoster() {
+    const selectedBuildings = Array.from(document.querySelectorAll('#foundryBuildingsGrid input:checked')).map(c => c.value);
+    const players = document.getElementById('foundryPlayers').value.split('\n').map(s => s.trim()).filter(Boolean);
+    if (!selectedBuildings.length) return alert('En az 1 bina seçmelisiniz.');
+    if (players.length < selectedBuildings.length) return alert('Oyuncu sayısı seçilen bina sayısından az olamaz.');
+
+    const assignments = selectedBuildings.map((b, idx) => ({
+      building: b,
+      leader: players[idx],
+      supports: []
+    }));
+
+    for (let i = selectedBuildings.length; i < players.length; i++) {
+      const targetIdx = (i - selectedBuildings.length) % selectedBuildings.length;
+      assignments[targetIdx].supports.push(players[i]);
+    }
+
+    appData.foundryRoster = assignments;
+    saveData();
+    renderFoundryRoster();
+  }
+
+  function renderFoundryRoster() {
+    const container = document.getElementById('foundryRosterDisplay');
+    const chatBox = document.getElementById('foundryChatText');
+    if (!appData.foundryRoster) return;
+
+    container.innerHTML = appData.foundryRoster.map(item => `
+      <div class="roster-box">
+        <h4>🏛 ${item.building}</h4>
+        <p style="font-size:0.9rem; margin-bottom:6px;">👑 <strong>Lider:</strong> <span style="color:#fcd34d;">${item.leader}</span></p>
+        <p style="font-size:0.85rem; color:#cbd5e1;">🛡 <strong>Destek:</strong> ${item.supports.length ? item.supports.join(', ') : 'Yok'}</p>
+      </div>
+    `).join('');
+
+    let chatMsg = `[ASH] DÖKÜMHANE SAVAŞI KADROSU\n`;
+    appData.foundryRoster.forEach(item => {
+      chatMsg += `\n🏛 ${item.building}\n👑 Lider: ${item.leader}\n🛡 Destek: ${item.supports.join(', ') || '-'}\n`;
+    });
+    chatBox.textContent = chatMsg;
+  }
+
+  function generateCanyonRoster() {
+    const players = document.getElementById('canyonPlayers').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 30);
+    if (players.length < 3) return alert('En az 3 oyuncu girmelisiniz.');
+
+    const lanes = [
+      { name: 'Orta Kulvar (Frozen Citadel)', leader: players[0], guardians: [], team: [] },
+      { name: 'Sol Kulvar (Batı Köprüsü)', leader: players[1], guardians: [], team: [] },
+      { name: 'Sağ Kulvar (Doğu Köprüsü)', leader: players[2], guardians: [], team: [] }
+    ];
+
+    for (let i = 3; i < players.length; i++) {
+      const laneIdx = i % 3;
+      if (i < 6) {
+        lanes[laneIdx].guardians.push(players[i]);
+      } else {
+        lanes[laneIdx].team.push(players[i]);
+      }
+    }
+
+    appData.canyonRoster = lanes;
+    saveData();
+    renderCanyonRoster();
+  }
+
+  function renderCanyonRoster() {
+    const container = document.getElementById('canyonRosterDisplay');
+    const chatBox = document.getElementById('canyonChatText');
+    if (!appData.canyonRoster) return;
+
+    container.innerHTML = appData.canyonRoster.map(l => `
+      <div class="roster-box">
+        <h4>🏔 ${l.name}</h4>
+        <p style="font-size:0.9rem; margin-bottom:5px;">👑 <strong>Kulvar Lideri:</strong> <span style="color:#fcd34d;">${l.leader}</span></p>
+        <p style="font-size:0.86rem; margin-bottom:5px;">🛡 <strong>Guardian (Muhafız):</strong> <span style="color:#7dd3fc;">${l.guardians.join(', ') || '-'}</span></p>
+        <p style="font-size:0.84rem; color:#cbd5e1;">⚔ <strong>Ekip:</strong> ${l.team.join(', ') || '-'}</p>
+      </div>
+    `).join('');
+
+    let chatMsg = `[ASH] KANYON ÇATIŞMASI 3 KULVAR DAĞILIMI\n`;
+    appData.canyonRoster.forEach(l => {
+      chatMsg += `\n🏔 ${l.name}\n👑 Lider: ${l.leader}\n🛡 Guardian: ${l.guardians.join(', ') || '-'}\n⚔ Ekip: ${l.team.join(', ') || '-'}\n`;
+    });
+    chatBox.textContent = chatMsg;
+  }
+
+  function copyText(elementId) {
+    const text = document.getElementById(elementId).textContent;
+    navigator.clipboard.writeText(text);
+    alert('Oyun içi mesaj kopyalandı!');
+  }
+
+  function openAdminModal() {
+    document.getElementById('adminModal').classList.add('open');
+    const isLogged = currentRole === 'officer' || currentRole === 'founder';
+    document.getElementById('loginFormSection').style.display = isLogged ? 'none' : 'block';
+    document.getElementById('adminControlsSection').style.display = isLogged ? 'block' : 'none';
+
+    if (isLogged) {
+      const notice = document.getElementById('activeRoleNotice');
+      const founderBox = document.getElementById('founderOnlyControls');
+      if (currentRole === 'founder') {
+        notice.style.background = 'rgba(168, 85, 247, 0.2)';
+        notice.style.color = '#e9d5ff';
+        notice.textContent = `⚡ Kurucu / Teknik Admin (${appData.founder}) yetkisi aktif. Tüm sistem ayarları açık.`;
+        founderBox.style.display = 'block';
+        document.getElementById('editR5Input').value = appData.r5;
+        document.getElementById('editR4Input').value = appData.r4s.join(', ');
+      } else {
+        notice.style.background = 'rgba(245, 158, 11, 0.2)';
+        notice.style.color = '#fcd34d';
+        notice.textContent = '🛡 R4 / R5 Operasyon yetkisi aktif. Duyuru, takvim, kadro ve kod araçları açık.';
+        founderBox.style.display = 'none';
+      }
+    }
+  }
+
+  function closeAdminModal() {
+    document.getElementById('adminModal').classList.remove('open');
+  }
+
+  function selectLoginType(type) {
+    selectedLoginType = type;
+    document.getElementById('tabSelectOfficer').className = 'role-tab' + (type === 'officer' ? ' active-officer' : '');
+    document.getElementById('tabSelectFounder').className = 'role-tab' + (type === 'founder' ? ' active-founder' : '');
+    document.getElementById('passInputLabel').textContent =
+      type === 'founder' ? `Kurucu (${appData.founder}) Özel Şifresi:` : 'R4 / R5 Ortak Lider Şifresi:';
+  }
+
+  function loginAdmin() {
+    const pass = document.getElementById('adminPassInput').value.trim();
+    if (selectedLoginType === 'founder' && pass === appData.founderPass) {
+      currentRole = 'founder';
+    } else if (selectedLoginType === 'officer' && pass === appData.officerPass) {
+      currentRole = 'officer';
+    } else {
+      return alert('❌ Hatalı şifre! Lütfen seçtiğiniz yetki katmanının şifresini kontrol edin.');
+    }
+    sessionStorage.setItem('ash_active_role', currentRole);
+    document.getElementById('adminPassInput').value = '';
+    applyRoleUI();
+    openAdminModal();
+  }
+
+  function logoutAdmin() {
+    currentRole = 'viewer';
+    sessionStorage.removeItem('ash_active_role');
+    applyRoleUI();
+    closeAdminModal();
+  }
+
+  function saveLeadership() {
+    const newR5 = document.getElementById('editR5Input').value.trim();
+    const newR4s = document.getElementById('editR4Input').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!newR5 || !newR4s.length) return alert('R5 ve en az bir R4 adı girin.');
+    appData.r5 = newR5;
+    appData.r4s = newR4s;
+    saveData();
+    renderLeadership();
+    alert('✅ R5 ve R4 kadrosu güncellendi!');
+  }
+
+  function updatePasswords() {
+    const op = document.getElementById('newOfficerPass').value.trim();
+    const fp = document.getElementById('newFounderPass').value.trim();
+    if (op) appData.officerPass = op;
+    if (fp) appData.founderPass = fp;
+    document.getElementById('newOfficerPass').value = '';
+    document.getElementById('newFounderPass').value = '';
+    saveData();
+    alert('✅ Şifreler başarıyla güncellendi!');
+  }
+
+  function exportBackup() {
+    appData.lastBackupTime = Date.now();
+    saveData(false);
+    document.getElementById('backupBanner').style.display = 'none';
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ash-family-united-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!imported.r5 || !imported.r4s) throw new Error('Geçersiz dosya');
+        appData = { ...defaultData, ...imported };
+        saveData(false);
+        renderAll();
+        alert('✅ Yedek başarıyla geri yüklendi!');
+      } catch (err) {
+        alert('❌ Geçersiz yedek dosyası.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function checkBackupReminder() {
+    const banner = document.getElementById('backupBanner');
+    const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+    const isOld = !appData.lastBackupTime || (Date.now() - appData.lastBackupTime > threeDaysMs);
+    if (currentRole === 'founder' && isOld && !sessionStorage.getItem('ash_backup_dismissed')) {
+      banner.style.display = 'flex';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  function dismissBackupBanner() {
+    sessionStorage.setItem('ash_backup_dismissed', '1');
+    document.getElementById('backupBanner').style.display = 'none';
+  }
+
+  function renderAll() {
+    renderLeadership();
+    renderAnnouncements();
+    renderSchedule();
+    renderChangelog();
+    renderCodes();
+    renderFoundryRoster();
+    renderCanyonRoster();
+    checkBackupReminder();
+  }
+
+  initFoundryBuildings();
+  applyRoleUI();
+</script>
+<style>
+  .modal{max-height:90vh;overflow-y:auto}
+  .tag-badge{background:var(--accent-ice);color:#061224;box-shadow:none}
+  .tab-btn.active{background:var(--accent-ice);color:#061224}
+  .btn-primary:hover{background:var(--accent-ice);filter:brightness(1.15)}
+  .cms-bar{display:none;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+  body.role-founder .cms-bar{display:flex}
+  .cms-bar button,.cms-li button,.cms-row button{padding:3px 9px;font-size:.76rem}
+  .cms-li{display:none;margin-left:8px}
+  body.role-founder .cms-li{display:inline-flex;gap:4px}
+  .cms-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:.86rem}
+  .cms-h{color:#d8b4fe;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--border)}
+  .tab-btn.cms-off{opacity:.45;border-style:dashed}
+  #ticker{display:none;overflow:hidden;white-space:nowrap;background:#7f1d1d;color:#fff;font-weight:700;padding:7px 0}
+  #ticker span{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
+  #ticker:hover span{animation-play-state:paused}
+  @keyframes tick{to{transform:translateX(-100%)}}
+  @media (prefers-reduced-motion:reduce){#ticker{white-space:normal}#ticker span{animation:none;padding:0 16px}}
+  #auditList{max-height:220px;overflow-y:auto}
+</style>
+<script>
+/* ===== CMS EKLENTİSİ: mevcut kodu değiştirmez, üzerine ekler ===== */
+(() => {
+  const SNAP = 'ash_family_united_snapshots';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  const unfmt = html => { const d = document.createElement('div');
+    d.innerHTML = html.replace(/<\/?(strong|em|b|i)>/g, '**').replace(/<br\s*\/?>/g, '\n'); return d.textContent; };
+  const founder = () => currentRole === 'founder';
+  const CORE = ['general','foundry','canyon','guides','codes'].map(k => 'tab-' + k);
+
+  function cms() {
+    const c = appData.cms = appData.cms || {};
+    c.text = c.text || {}; c.lists = c.lists || {}; c.hidden = c.hidden || []; c.names = c.names || {};
+    c.custom = c.custom || []; c.theme = c.theme || {}; c.ticker = c.ticker || { on: false, text: '' };
+    appData.audit = appData.audit || [];
+    return c;
+  }
+
+  /* Sabit başlık, açıklama ve rehber listeleri (özel sekmeler eklenmeden önce işaretlenir) */
+  const texts = [...document.querySelectorAll('.tab-panel .card > h2, .tab-panel .card > p.subtitle')];
+  const lists = [...document.querySelectorAll('.tab-panel .guide-list')];
+  const origText = texts.map(e => e.innerHTML);
+  const origList = lists.map(u => [...u.children].map(li => li.innerHTML));
+  const emptyRoster = ['foundryRosterDisplay','foundryChatText','canyonRosterDisplay','canyonChatText'].map(id => [id, $(id).innerHTML]);
+  const coreBtns = [...document.querySelectorAll('.tab-btn')];
+  const coreNames = coreBtns.map(b => b.textContent);
+
+  const bar = (el) => { const d = document.createElement('div'); d.className = 'cms-bar'; el.after(d); return d; };
+  const btn = (label, fn, cls = 'btn-ghost') => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; return b; };
+  const listOf = i => (cms().lists['l' + i] || origList[i].map(unfmt)).slice();
+
+  function commit(label) { pending = label; saveData(); renderAll(); if ($('adminModal').classList.contains('open') && founder()) renderPanel(); }
+  window.cmsCommit = commit;
+  function ask(label, old) { return founder() ? prompt(label + '\n(Kalın yazı için **metin**)', old) : null; }
+
+  texts.forEach((el, i) => bar(el).append(btn('✏️ Düzenle', () => {
+    const v = ask('Metni düzenleyin (boş bırakırsanız varsayılana döner):', cms().text['t' + i] ?? unfmt(origText[i]));
+    if (v === null) return;
+    if (v.trim()) cms().text['t' + i] = v.trim(); else delete cms().text['t' + i];
+    commit('Başlık/açıklama düzenlendi');
+  })));
+  lists.forEach((ul, i) => bar(ul).append(btn('➕ Madde Ekle', () => {
+    const v = ask('Yeni madde:', ''); if (!v || !v.trim()) return;
+    cms().lists['l' + i] = [...listOf(i), v.trim()]; commit('Rehber maddesi eklendi');
+  })));
+
+  function renderGuides() {
+    const c = cms();
+    texts.forEach((el, i) => el.innerHTML = c.text['t' + i] != null ? fmt(c.text['t' + i]) : origText[i]);
+    lists.forEach((ul, i) => {
+      const custom = c.lists['l' + i];
+      ul.innerHTML = '';
+      (custom ? custom.map(fmt) : origList[i]).forEach((html, j) => {
+        const li = document.createElement('li'), tools = document.createElement('span');
+        li.innerHTML = html; tools.className = 'cms-li';
+        tools.append(btn('✏️', () => {
+          const a = listOf(i), v = ask('Maddeyi düzenleyin:', a[j]); if (!v || !v.trim()) return;
+          a[j] = v.trim(); cms().lists['l' + i] = a; commit('Rehber maddesi düzenlendi');
+        }), btn('🗑', () => {
+          if (!founder() || !confirm('Bu madde silinsin mi?')) return;
+          const a = listOf(i); a.splice(j, 1); cms().lists['l' + i] = a; commit('Rehber maddesi silindi');
+        }));
+        li.append(tools); ul.append(li);
+      });
+    });
+  }
+
+  function renderTabs() {
+    const c = cms(), tabs = document.querySelector('.tabs'), box = document.querySelector('body > .container');
+    const active = document.querySelector('.tab-panel.active')?.id;
+    document.querySelectorAll('.cms-custom').forEach(e => e.remove());
+    coreBtns.forEach((b, i) => b.textContent = c.names[CORE[i]] || coreNames[i]);
+    c.custom.forEach(t => {
+      const b = btn(`${t.icon} ${t.title}`, function () { switchTab(t.id, this); }, 'tab-btn cms-custom');
+      b.dataset.id = t.id; tabs.append(b);
+      const p = document.createElement('div'); p.className = 'tab-panel cms-custom'; p.id = t.id;
+      p.innerHTML = t.cards.map(k => `<div class="card"><h2>${esc(k.title)}</h2><p style="line-height:1.6">${fmt(k.body)}</p></div>`).join('');
+      box.append(p);
+    });
+    const all = [...tabs.querySelectorAll('.tab-btn')];
+    all.forEach((b, i) => {
+      const id = b.dataset.id || CORE[i], off = c.hidden.includes(id);
+      b.dataset.id = id;
+      b.classList.toggle('cms-off', off);
+      b.style.display = off && !founder() ? 'none' : '';
+    });
+    const usable = all.filter(b => b.style.display !== 'none');
+    const target = usable.find(b => b.dataset.id === active) || usable[0];
+    if (target) switchTab(target.dataset.id, target);
+  }
+
+  function renderLook() {
+    const c = cms(), t = c.theme, tag = t.tag || '[ASH]', title = t.title || 'FAMILY UNITED';
+    document.documentElement.style.setProperty('--accent-ice', t.color || '#38bdf8');
+    document.querySelector('.tag-badge').textContent = tag;
+    document.querySelector('header h1').textContent = title;
+    document.title = `${tag} ${title} — Whiteout Survival İttifak Portalı`;
+    document.querySelector('#adminModal h3').textContent = `🔐 ${tag} Yönetim & Kurucu Girişi`;
+    ['foundryChatText','canyonChatText'].forEach(id => $(id).textContent = $(id).textContent.replace(/^\[[^\]\n]*\]/, () => tag));
+    $('ticker').style.display = c.ticker.on && c.ticker.text ? 'block' : 'none';
+    if ($('ticker').dataset.t !== c.ticker.text) { $('ticker').dataset.t = c.ticker.text; $('ticker').firstChild.textContent = '🚨 ' + c.ticker.text; }
+  }
+
+  const ticker = document.createElement('div'); ticker.id = 'ticker'; ticker.innerHTML = '<span></span>';
+  document.body.prepend(ticker);
+
+  /* Kurucu paneli */
+  const panel = document.createElement('div');
+  panel.innerHTML = `
+    <h4 class="cms-h">🧩 Sekme & Modül Yönetimi</h4><div id="tabRows"></div>
+    <label style="margin-top:10px">➕ Özel sekme (ikon ve başlık)</label>
+    <input id="ctIcon" placeholder="İkon (örn: 🛡)" maxlength="4"><input id="ctTitle" placeholder="Sekme başlığı">
+    <textarea id="ctBody" rows="5" placeholder="Kartları boş satırla ayırın. Her bloğun ilk satırı kart başlığıdır."></textarea>
+    <button class="btn-founder" id="ctSave">Sekmeyi Kaydet</button>
+    <h4 class="cms-h">🎨 Tema & Görünüm</h4>
+    <select id="thPreset"><option value="">Hazır tema seçin…</option><option value="#38bdf8">Buz Mavisi</option><option value="#fbbf24">Altın Sarısı</option><option value="#f87171">Kızıl Savaş</option><option value="#c084fc">Mor</option><option value="#34d399">Zümrüt</option></select>
+    <label>Vurgu rengi</label><input type="color" id="thColor" style="height:40px;padding:3px">
+    <label>İttifak etiketi</label><input id="thTag"><label>Site başlığı</label><input id="thTitle">
+    <label>Kayan acil duyuru metni</label><input id="tkText">
+    <label><input type="checkbox" id="tkOn" style="width:auto"> Bandı göster</label>
+    <button class="btn-founder" id="thSave">Görünümü Kaydet</button>
+    <h4 class="cms-h">📜 İşlem Geçmişi (Audit Log)</h4>
+    <button class="btn-gold" id="undoBtn" style="margin-bottom:8px"></button><div id="auditList"></div>`;
+  $('founderOnlyControls').append(panel);
+  let editing = null;
+  const snaps = () => { try { return JSON.parse(localStorage.getItem(SNAP)) || []; } catch { return []; } };
+
+  function renderPanel() {
+    const c = cms(), rows = $('tabRows'); rows.innerHTML = '';
+    [...CORE.map((id, i) => ({ id, name: c.names[id] || coreNames[i] })), ...c.custom.map(t => ({ id: t.id, name: `${t.icon} ${t.title}`, t }))].forEach(({ id, name, t }) => {
+      const row = document.createElement('div'), acts = document.createElement('span'), off = c.hidden.includes(id);
+      row.className = 'cms-row'; row.append(name, acts);
+      acts.append(btn(off ? '🙈 Gizli' : '✅ Aktif', () => {
+        if (!off && c.hidden.length >= CORE.length + c.custom.length - 1) return alert('En az bir sekme açık kalmalı.');
+        c.hidden = off ? c.hidden.filter(x => x !== id) : [...c.hidden, id]; commit(`Sekme ${off ? 'açıldı' : 'gizlendi'}: ${name}`);
+      }));
+      acts.append(btn('✏️', () => {
+        if (t) { editing = id; $('ctIcon').value = t.icon; $('ctTitle').value = t.title;
+          $('ctBody').value = t.cards.map(k => k.title + '\n' + k.body).join('\n\n'); $('ctTitle').focus(); return; }
+        const v = prompt('Sekme adı (boş: varsayılan):', name); if (v === null) return;
+        if (v.trim()) c.names[id] = v.trim(); else delete c.names[id]; commit('Sekme adı değiştirildi');
+      }));
+      if (t) acts.append(btn('🗑', () => {
+        if (!confirm(`"${t.title}" sekmesi silinsin mi?`)) return;
+        c.custom = c.custom.filter(x => x.id !== id); c.hidden = c.hidden.filter(x => x !== id); editing = null; commit('Özel sekme silindi: ' + t.title);
+      }, 'btn-red'));
+      rows.append(row);
+    });
+    $('thColor').value = c.theme.color || '#38bdf8'; $('thTag').value = c.theme.tag || '[ASH]';
+    $('thTitle').value = c.theme.title || 'FAMILY UNITED'; $('tkText').value = c.ticker.text; $('tkOn').checked = c.ticker.on;
+    const n = snaps().length;
+    $('undoBtn').textContent = `↩ Son Değişikliği Geri Al (${n}/5)`; $('undoBtn').disabled = !n;
+    $('auditList').innerHTML = appData.audit.map(a => `<div class="cms-row"><span>${esc(a.what)}</span><small>${esc(a.role)} · ${esc(a.at)}</small></div>`).join('') || '<small>Henüz kayıt yok.</small>';
+  }
+
+  $('ctSave').onclick = () => {
+    if (!founder()) return;
+    const title = $('ctTitle').value.trim(); if (!title) return alert('Sekme başlığı girin.');
+    const cards = $('ctBody').value.trim().split(/\n\s*\n/).filter(Boolean).map(b => { const [h, ...r] = b.split('\n'); return { title: h, body: r.join('\n') }; });
+    const tab = { id: editing || 'tab-c' + Date.now(), icon: $('ctIcon').value.trim() || '📄', title, cards };
+    const i = cms().custom.findIndex(t => t.id === tab.id);
+    if (i < 0) cms().custom.push(tab); else cms().custom[i] = tab;
+    editing = null; ['ctIcon','ctTitle','ctBody'].forEach(id => $(id).value = '');
+    commit('Özel sekme kaydedildi: ' + title);
+  };
+  $('thPreset').onchange = e => { if (e.target.value) $('thColor').value = e.target.value; };
+  $('thSave').onclick = () => {
+    if (!founder()) return;
+    cms().theme = { color: $('thColor').value, tag: $('thTag').value.trim(), title: $('thTitle').value.trim() };
+    cms().ticker = { on: $('tkOn').checked, text: $('tkText').value.trim() };
+    commit('Tema / duyuru bandı güncellendi');
+  };
+
+  /* Audit Log + Snapshot */
+  const stamp = what => ({ what, role: founder() ? 'Kurucu' : currentRole === 'officer' ? 'R4/R5' : 'Ziyaretçi', at: new Date().toLocaleString('tr-TR') });
+  const core = d => JSON.stringify({ ...d, audit: undefined, lastBackupTime: undefined });
+  cms();
+  let last = JSON.stringify(appData), pending = null;
+  const baseSave = saveData;
+  saveData = function (markDirty = true) {
+    cms();
+    const label = pending; pending = null;
+    if (label && core(appData) !== core(JSON.parse(last))) {
+      try { localStorage.setItem(SNAP, JSON.stringify([...snaps(), { label, data: last }].slice(-5))); } catch {}
+      appData.audit = [stamp(label), ...appData.audit].slice(0, 100);
+    }
+    baseSave(markDirty);
+    last = JSON.stringify(appData);
+  };
+  $('undoBtn').onclick = () => {
+    const s = snaps(), x = s.pop();
+    if (!founder() || !x || !confirm(`Geri alınacak: ${x.label}`)) return;
+    const log = appData.audit;
+    appData = JSON.parse(x.data); cms();
+    appData.audit = [stamp('Geri alındı: ' + x.label), ...log].slice(0, 100);
+    localStorage.setItem(SNAP, JSON.stringify(s));
+    pending = null; saveData(); renderAll(); renderPanel();
+  };
+
+  const wrap = (name, label) => { const f = window[name]; window[name] = function (...a) { pending = label; try { return f.apply(this, a); } finally { if (name !== 'importBackup') pending = null; renderLook(); } }; };
+  Object.entries({ addAnnouncement:'Duyuru eklendi', deleteAnnouncement:'Duyuru silindi', addEvent:'Etkinlik eklendi', deleteEvent:'Etkinlik silindi',
+    addChangelog:'Sürüm notu eklendi', addGiftCode:'Hediye kodu eklendi', deleteCode:'Hediye kodu silindi', generateFoundryRoster:'Dökümhane kadrosu yayınlandı',
+    generateCanyonRoster:'Kanyon kadrosu yayınlandı', saveLeadership:'R5/R4 kadrosu güncellendi', updatePasswords:'Şifreler güncellendi', importBackup:'Yedekten geri yüklendi' })
+    .forEach(([n, l]) => wrap(n, l));
+
+  const baseAll = renderAll;
+  renderAll = function () {
+    cms();
+    emptyRoster.forEach(([id, html]) => $(id).innerHTML = html);
+    baseAll(); renderGuides(); renderTabs(); renderLook();
+  };
+  const baseOpen = openAdminModal;
+  openAdminModal = function () { baseOpen(); if (founder()) renderPanel(); };
+  renderAll();
+})();
+</script>
+<script>
+/* ===== OCR + OYUNCULARA YAYINLAMA ===== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const OCR_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  const loadOcr = () => window.Tesseract ? Promise.resolve() : new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = OCR_URL; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s);
+  });
+
+  ['foundryPlayers', 'canyonPlayers'].forEach(id => {
+    const area = $(id), box = document.createElement('div');
+    box.style.marginBottom = '10px';
+    box.innerHTML = '<label>📷 Ekran görüntüsünden isim oku (OCR)</label><input type="file" accept="image/*" multiple><small></small>';
+    area.after(box);
+    const input = box.querySelector('input'), info = box.querySelector('small');
+    input.onchange = async () => {
+      const files = [...input.files]; if (!files.length) return;
+      input.disabled = true;
+      try {
+        info.textContent = 'OCR hazırlanıyor (ilk kullanımda internet gerekir)…';
+        await loadOcr();
+        const names = area.value.split('\n').map(s => s.trim()).filter(Boolean);
+        for (const [i, f] of files.entries()) {
+          info.textContent = `Görsel ${i + 1}/${files.length} okunuyor…`;
+          const { data } = await Tesseract.recognize(f, 'tur+eng');
+          data.text.split('\n').map(s => s.replace(/^[\s\d.)#|:-]+/, '').replace(/\s+[\d.,]+\s*[KMB]?$/i, '').trim())
+            .filter(s => s.length > 1).forEach(s => { if (!names.includes(s)) names.push(s); });
+        }
+        area.value = names.join('\n');
+        info.textContent = 'Okundu. Yayınlamadan önce isimleri ve güç sıralamasını kontrol edin.';
+      } catch { info.textContent = 'OCR çalışmadı. İnternet bağlantısını kontrol edip tekrar deneyin.'; }
+      input.disabled = false; input.value = '';
+    };
+  });
+
+  const FILE = 'ash-data.json';
+  const KEYS = ['r5', 'r4s', 'announcements', 'schedule', 'codes', 'changelog', 'foundryRoster', 'canyonRoster', 'cms', 'publishedAt'];
+  const box = document.createElement('div');
+  box.innerHTML = `<h4 class="cms-h">🌍 Oyunculara Yayınla</h4>
+    <p style="font-size:.82rem;margin-bottom:8px">İnen <b>${FILE}</b> dosyasını sitenin barındırıldığı klasöre, HTML'in yanına yükleyin. Şifreler ve işlem geçmişi bu dosyaya girmez.</p>
+    <button class="btn-green">Yayın Dosyasını İndir</button>`;
+  $('founderOnlyControls').append(box);
+  box.querySelector('button').onclick = () => {
+    if (currentRole !== 'founder') return;
+    appData.publishedAt = Date.now(); saveData(false);
+    const out = Object.fromEntries(KEYS.map(k => [k, appData[k]]));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+    a.download = FILE; a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  if (location.protocol.startsWith('http')) {
+    fetch(FILE, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+      if (!d || !Array.isArray(d.announcements) || !(d.publishedAt > (appData.publishedAt || 0))) return;
+      if (currentRole !== 'viewer' && !confirm('Daha yeni bir yayın var. Bu cihazdaki yayınlanmamış değişikliklerin üzerine yazılsın mı?')) return;
+      KEYS.forEach(k => { if (k in d) appData[k] = d[k]; });
+      saveData(false); renderAll();
+    }).catch(() => {});
+  }
+})();
+</script>
+<script>
+/* ===== DÜZENLEME ARAÇLARI ===== */
+(() => {
+  const can = () => currentRole === 'founder' || currentRole === 'officer';
+  const btn = (label, fn, cls = 'btn-ghost') => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.style.cssText = 'padding:4px 9px;font-size:.76rem;margin:4px 4px 0 0'; b.onclick = fn; return b; };
+  const after = (name, extra) => { const f = window[name]; window[name] = function () { f(); extra(); }; };
+  const editFields = (item, fields, label) => {
+    const next = {};
+    for (const [k, title] of fields) {
+      const v = prompt(title, item[k]); if (v === null) return;
+      next[k] = v.trim() || item[k];
+    }
+    Object.assign(item, next); cmsCommit(label);
+  };
+
+  after('renderAnnouncements', () => { if (!can()) return;
+    document.querySelectorAll('#announcementsList .ann-item').forEach((el, i) => el.firstElementChild.append(btn('✏️ Düzenle', () =>
+      editFields(appData.announcements[i], [['title', 'Başlık:'], ['body', 'İçerik:']], 'Duyuru düzenlendi'))));
+  });
+  after('renderSchedule', () => { if (!can()) return;
+    document.querySelectorAll('#scheduleTableBody tr').forEach((tr, i) => tr.lastElementChild.append(btn('✏️', () =>
+      editFields(appData.schedule[i], [['name', 'Etkinlik:'], ['day', 'Gün:'], ['time', 'Saat (UTC):'], ['note', 'Not:']], 'Etkinlik düzenlendi'))));
+  });
+  after('renderCodes', () => {
+    document.querySelectorAll('#codesTableBody tr').forEach((tr, i) => {
+      const c = appData.codes[i], done = c.status !== 'Aktif';
+      if (done) tr.children[2].firstElementChild.style.color = 'var(--accent-red)';
+      if (can()) tr.lastElementChild.append(btn(done ? 'Aktif yap' : 'Süresi doldu', () => { c.status = done ? 'Aktif' : 'Süresi doldu'; cmsCommit('Hediye kodu durumu değiştirildi'); }));
+    });
+  });
+  after('renderChangelog', () => { if (currentRole !== 'founder') return;
+    document.querySelectorAll('#changelogList .changelog-item').forEach((el, i) => el.append(' ', btn('🗑', () => {
+      if (confirm('Bu sürüm notu silinsin mi?')) { appData.changelog.splice(i, 1); cmsCommit('Sürüm notu silindi'); }
+    })));
+  });
+
+  const rosterTools = (render, key, displayId) => after(render, () => {
+    const host = document.getElementById(displayId).parentElement;
+    host.querySelector('.roster-tools')?.remove();
+    if (!can() || !appData[key]) return;
+    const bar = document.createElement('div'); bar.className = 'roster-tools';
+    bar.append(btn('🔁 Oyuncu değiştir', () => {
+      const all = appData[key].flatMap(g => [g.leader, ...(g.supports || []), ...(g.guardians || []), ...(g.team || [])]);
+      const a = prompt('Değişecek oyuncunun adı:')?.trim(); if (!a) return;
+      if (!all.includes(a)) return alert('Bu isim kadroda yok.');
+      const b = prompt('Yerine yazılacak isim (kadrodaysa yer değiştirirler):')?.trim(); if (!b) return;
+      const swap = n => n === a ? b : n === b ? a : n;
+      appData[key].forEach(g => { g.leader = swap(g.leader); ['supports', 'guardians', 'team'].forEach(k => { if (g[k]) g[k] = g[k].map(swap); }); });
+      cmsCommit('Kadroda oyuncu değiştirildi');
+    }), btn('🗑 Kadroyu temizle', () => {
+      if (confirm('Yayındaki kadro temizlensin mi?')) { appData[key] = null; cmsCommit('Kadro temizlendi'); }
+    }, 'btn-red'));
+    host.append(bar);
+  });
+  rosterTools('renderFoundryRoster', 'foundryRoster', 'foundryRosterDisplay');
+  rosterTools('renderCanyonRoster', 'canyonRoster', 'canyonRosterDisplay');
+  renderAll();
+})();
+</script>
+<script>
+/* ===== ÖNİZLEME, YAYIN UYARISI, KARTLAR, ÜYE LİSTESİ ===== */
+(() => {
+  const $ = id => document.getElementById(id), SIG = 'ash_family_united_published_sig';
+  const el = (tag, cls, html = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+  const btn = (label, fn, cls = 'btn-ghost') => { const b = el('button', cls); b.textContent = label; b.style.cssText = 'padding:5px 10px;font-size:.8rem;margin:4px 4px 0 0'; b.onclick = fn; return b; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const founder = () => currentRole === 'founder';
+  const staff = () => founder() || currentRole === 'officer';
+
+  /* Oyuncu önizlemesi */
+  let preview = false;
+  const exit = btn('👁 Önizlemeden çık', () => { preview = false; currentRole = 'founder'; applyRoleUI(); }, 'btn-founder');
+  exit.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:999;display:none';
+  document.body.append(exit);
+  const tools = el('div', '', '<h4 class="cms-h">🛠 Geliştirici Araçları</h4>');
+  tools.append(btn('👁 Oyuncu gibi önizle', () => { if (!founder()) return; preview = true; closeAdminModal(); currentRole = 'viewer'; applyRoleUI(); }));
+  $('founderOnlyControls').prepend(tools);
+
+  /* Yayınlanmamış değişiklik uyarısı */
+  const warn = el('div', '', '⚠️ Yayınlanmamış değişiklik var. Kurucu panelinden yayın dosyasını indirip sunucuya yükleyin.');
+  warn.style.cssText = 'display:none;border:1px solid var(--accent-gold);border-radius:8px;padding:10px;margin-bottom:12px;font-size:.88rem';
+  document.querySelector('body > .container').prepend(warn);
+  const sig = () => JSON.stringify(['r5','r4s','announcements','schedule','codes','changelog','foundryRoster','canyonRoster','cms'].map(k => appData[k]));
+  const check = () => { warn.style.display = founder() && localStorage.getItem(SIG) !== sig() ? 'block' : 'none'; };
+  [...document.querySelectorAll('button')].find(b => b.textContent === 'Yayın Dosyasını İndir')
+    .addEventListener('click', () => { if (founder()) { localStorage.setItem(SIG, sig()); check(); } });
+  const save = saveData; saveData = function (...a) { save(...a); check(); };
+
+  /* Rehber kartı ekleme / silme */
+  const fixed = [...document.querySelectorAll('.tab-panel:not(.cms-custom) > .card')];
+  const panels = [...document.querySelectorAll('.tab-panel:not(.cms-custom)')];
+  const askCard = old => { const title = prompt('Kart başlığı:', old.title)?.trim(); if (!title) return null;
+    const body = prompt('Kart metni:', old.body); return body === null ? null : { title, body }; };
+  function cards() {
+    const c = appData.cms; c.cards = c.cards || []; c.gone = c.gone || [];
+    document.querySelectorAll('.cms-extra').forEach(e => e.remove());
+    fixed.forEach((card, i) => {
+      if (!card.querySelector('.guide-list')) return;
+      const off = c.gone.includes(i);
+      card.style.display = off ? 'none' : '';
+      if (!founder()) return;
+      const name = card.querySelector('h2').textContent;
+      const b = btn(off ? `↺ Silinen kartı geri getir: ${name}` : '🗑 Kartı sil', () => {
+        if (!off && !confirm('Kart silinsin mi? Sonradan geri getirebilirsiniz.')) return;
+        c.gone = off ? c.gone.filter(x => x !== i) : [...c.gone, i]; cmsCommit(off ? 'Kart geri getirildi' : 'Kart silindi');
+      });
+      b.classList.add('cms-extra'); off ? card.after(b) : card.append(b);
+    });
+    panels.forEach(p => {
+      c.cards.filter(k => k.tab === p.id).forEach(k => {
+        const d = el('div', 'card cms-extra', `<h2>${esc(k.title)}</h2><p style="line-height:1.6;white-space:pre-line">${esc(k.body)}</p>`);
+        if (founder()) d.append(btn('✏️ Düzenle', () => { const n = askCard(k); if (n) { Object.assign(k, n); cmsCommit('Kart düzenlendi'); } }),
+          btn('🗑 Sil', () => { if (confirm('Kart silinsin mi?')) { c.cards = c.cards.filter(x => x !== k); cmsCommit('Kart silindi'); } }, 'btn-red'));
+        p.append(d);
+      });
+      if (founder()) { const b = btn('➕ Bu sekmeye kart ekle', () => { const n = askCard({ title: '', body: '' }); if (n) { c.cards.push({ tab: p.id, ...n }); cmsCommit('Kart eklendi'); } }, 'btn-founder');
+        b.classList.add('cms-extra'); p.append(b); }
+    });
+  }
+
+  /* Üye listesi */
+  const box = el('div', 'card officer-only', `<h2>👥 Üye Listesi</h2><p class="subtitle">Yalnızca yönetim görür, yayın dosyasına girmez. Aynı isimle kaydederseniz bilgiler güncellenir.</p>
+    <div class="grid-2"><input id="mName" placeholder="İsim"><input id="mPower" type="number" placeholder="Güç (milyon)"><input id="mRank" placeholder="Rütbe (R1–R5)"><input id="mNote" placeholder="Not"></div>
+    <div id="mActs"></div><div style="overflow-x:auto"><table><tbody id="mRows"></tbody></table></div>`);
+  $('tab-general').prepend(box);
+  const list = () => appData.members = appData.members || [];
+  const fill = (id, label) => { const n = list().filter(m => m.on).map(m => m.name); if (!n.length) return alert('Önce katılacak üyeleri işaretleyin.');
+    $(id).value = n.join('\n'); alert(`${n.length} isim ${label} kutusuna aktarıldı.`); };
+  $('mActs').append(btn('💾 Üyeyi kaydet', () => {
+    const name = $('mName').value.trim(); if (!staff() || !name) return;
+    const m = { name, power: Number($('mPower').value) || 0, rank: $('mRank').value.trim(), note: $('mNote').value.trim() };
+    const old = list().find(x => x.name === name);
+    if (old) Object.assign(old, m); else list().push({ ...m, on: true });
+    list().sort((a, b) => b.power - a.power);
+    ['mName','mPower','mRank','mNote'].forEach(i => $(i).value = ''); cmsCommit('Üye kaydedildi: ' + name);
+  }, 'btn-primary'), btn('⚒ İşaretlileri Dökümhane\'ye aktar', () => fill('foundryPlayers', 'Dökümhane')), btn('🏔 İşaretlileri Kanyon\'a aktar', () => fill('canyonPlayers', 'Kanyon')));
+  function members() {
+    $('mRows').innerHTML = '';
+    if (!staff()) return;
+    list().forEach(m => {
+      const tr = el('tr', '', `<td><label><input type="checkbox" style="width:auto" ${m.on ? 'checked' : ''}> <strong>${esc(m.name)}</strong></label></td><td>${Number(m.power) || 0}M</td><td>${esc(m.rank)}</td><td>${esc(m.note)}</td><td></td>`);
+      tr.querySelector('input').onchange = e => { m.on = e.target.checked; saveData(false); };
+      tr.lastElementChild.append(btn('✏️', () => { $('mName').value = m.name; $('mPower').value = m.power; $('mRank').value = m.rank; $('mNote').value = m.note; $('mName').focus(); }),
+        btn('🗑', () => { if (confirm(`${m.name} silinsin mi?`)) { appData.members = list().filter(x => x !== m); cmsCommit('Üye silindi: ' + m.name); } }, 'btn-red'));
+      $('mRows').append(tr);
+    });
+  }
+
+  const all = renderAll;
+  renderAll = function () { all(); cards(); members(); exit.style.display = preview ? 'block' : 'none'; check(); };
+  renderAll();
+})();
+</script>
+</body>
+</html>
