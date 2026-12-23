@@ -302,6 +302,7 @@
     .role-tab.active-founder { border-color: var(--accent-founder); color: #e9d5ff; background: rgba(168, 85, 247, 0.18); }
   </style>
 <style>@media(max-width:600px){.card{overflow-x:auto}.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}.role-pill{white-space:normal}}</style>
+<style>#pubWarn{display:none!important}</style>
 </head>
 <body>
 
@@ -1379,7 +1380,7 @@
     a.download = FILE; a.click(); URL.revokeObjectURL(a.href);
   };
 
-  if (location.protocol.startsWith('http')) {
+  if (false) {
     fetch(FILE, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
       if (!d || !Array.isArray(d.announcements) || !(d.publishedAt > (appData.publishedAt || 0))) return;
       if (currentRole !== 'viewer' && !confirm('Daha yeni bir yayın var. Bu cihazdaki yayınlanmamış değişikliklerin üzerine yazılsın mı?')) return;
@@ -1469,7 +1470,7 @@
 
   /* Yayınlanmamış değişiklik uyarısı */
   const warn = el('div', '', '⚠️ Yayınlanmamış değişiklik var. Kurucu panelinden yayın dosyasını indirip sunucuya yükleyin.');
-  warn.style.cssText = 'display:none;border:1px solid var(--accent-gold);border-radius:8px;padding:10px;margin-bottom:12px;font-size:.88rem';
+  warn.id = 'pubWarn'; warn.style.cssText = 'display:none;border:1px solid var(--accent-gold);border-radius:8px;padding:10px;margin-bottom:12px;font-size:.88rem';
   document.querySelector('body > .container').prepend(warn);
   const sig = () => JSON.stringify(['r5','r4s','announcements','schedule','codes','changelog','foundryRoster','canyonRoster','cms'].map(k => appData[k]));
   const check = () => { warn.style.display = founder() && localStorage.getItem(SIG) !== sig() ? 'block' : 'none'; };
@@ -1540,6 +1541,91 @@
   const all = renderAll;
   renderAll = function () { all(); cards(); members(); exit.style.display = preview ? 'block' : 'none'; check(); };
   renderAll();
+})();
+</script>
+<script>
+/* ===== SUPABASE ANLIK EŞİTLEME ===== */
+(() => {
+  const URL_ = 'https://gbyzczlywwkksnoagyvf.supabase.co', KEY = 'sb_publishable_GXrNm7HrmGOwSyrfzmgf1A_wmkg1bKm';
+  const EMAIL = { founder: 'kurucu@example.com', officer: 'r4@example.com' };
+  const PUB = ['r5','r4s','announcements','schedule','codes','changelog','foundryRoster','canyonRoster','cms'], STAFF = ['members','audit'];
+  const OFFICER = ['announcements','schedule','codes','foundryRoster','canyonRoster','members','audit'];
+  const stable = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x);
+  let token = JSON.parse(sessionStorage.getItem('ash_token') || 'null'), synced = {}, ready = false, busy = false, again = false;
+
+  const status = document.createElement('div'); status.className = 'status-badge';
+  document.querySelector('.header-controls').append(status);
+  const mine = () => currentRole === 'founder' ? PUB.concat(STAFF) : currentRole === 'officer' ? OFFICER : [];
+  const dirty = () => mine().filter(k => appData[k] !== undefined && stable(appData[k]) !== synced[k]);
+
+  async function auth(type, body) {
+    const r = await fetch(`${URL_}/auth/v1/token?grant_type=${type}`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw r.status;
+    const d = await r.json();
+    token = { a: d.access_token, r: d.refresh_token, exp: Date.now() + (d.expires_in - 60) * 1000 };
+    sessionStorage.setItem('ash_token', JSON.stringify(token));
+  }
+  async function api(path, body) {
+    if (token && Date.now() > token.exp) await auth('refresh_token', { refresh_token: token.r });
+    const h = { apikey: KEY, 'Content-Type': 'application/json' };
+    if (token) h.Authorization = 'Bearer ' + token.a;
+    const r = await fetch(URL_ + '/rest/v1/' + path, { method: body ? 'POST' : 'GET', headers: h, body: body && JSON.stringify(body), cache: 'no-store' });
+    if (!r.ok) throw r.status;
+    return body ? null : r.json();
+  }
+
+  async function sync() {
+    if (busy) { again = true; return; }
+    busy = true;
+    try {
+      if (ready && dirty().length) await push();
+      const rows = await api('portal?select=id,data');
+      const remote = Object.assign({}, ...rows.map(r => r.data));
+      const keep = ready ? dirty() : [];
+      let changed = false;
+      PUB.concat(STAFF).forEach(k => {
+        if (remote[k] === undefined || keep.includes(k)) return;
+        const s = stable(remote[k]);
+        if (stable(appData[k]) !== s) { appData[k] = remote[k]; changed = true; }
+        synced[k] = s;
+      });
+      ready = true;
+      if (changed) { base(false); renderAll(); }
+      if (dirty().length) await push(); // ilk kurulumda kurucunun verisi yüklenir
+      status.textContent = '🟢 Canlı';
+    } catch { status.textContent = '🔴 Bağlantı yok'; }
+    busy = false;
+    if (again) { again = false; sync(); }
+  }
+  async function push() {
+    const patch = Object.fromEntries(dirty().map(k => [k, appData[k]]));
+    const sent = Object.entries(patch).map(([k, v]) => [k, stable(v)]);
+    await api('rpc/save_portal', { patch });
+    sent.forEach(([k, s]) => synced[k] = s);
+  }
+
+  const base = saveData;
+  saveData = function (...a) { base(...a); if (ready && token) setTimeout(sync, 200); };
+
+  loginAdmin = async function () {
+    const input = document.getElementById('adminPassInput'), type = selectedLoginType;
+    try { await auth('password', { email: EMAIL[type], password: input.value.trim() }); }
+    catch (e) { return alert(e === 400 ? '❌ Hatalı şifre!' : '❌ Sunucuya bağlanılamadı.'); }
+    input.value = ''; currentRole = type; sessionStorage.setItem('ash_active_role', type);
+    ready = false; synced = {}; await sync(); applyRoleUI(); openAdminModal();
+  };
+  const out = logoutAdmin;
+  logoutAdmin = function () { token = null; sessionStorage.removeItem('ash_token'); out(); };
+
+  /* Artık kullanılmayan elle yayın ve yerel şifre alanları gizlenir */
+  const h = [...document.querySelectorAll('#founderOnlyControls h4')];
+  h.find(x => x.textContent.includes('Oyunculara Yayınla')).parentElement.style.display = 'none';
+  let e = h.find(x => x.textContent.includes('Yetki Şifrelerini'));
+  while (e && e.tagName !== 'DIV') { e.style.display = 'none'; e = e.nextElementSibling; }
+
+  if (currentRole !== 'viewer' && !token) { currentRole = 'viewer'; sessionStorage.removeItem('ash_active_role'); applyRoleUI(); }
+  sync();
+  setInterval(() => { if (!document.hidden) sync(); }, 5000);
 })();
 </script>
 </body>
