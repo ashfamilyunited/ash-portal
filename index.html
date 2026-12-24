@@ -1628,5 +1628,107 @@
   setInterval(() => { if (!document.hidden) sync(); }, 5000);
 })();
 </script>
+<script>
+/* ============================================================
+   ANA SİSTEM — ARAÇ YÖNETİMİ
+   Araçlar ayrı .js dosyalarıdır. Kurucu girişinde "Araç Yönetimi" bölümünden
+   açılır/kapatılır, sıralanır, eklenir. Bir araç bozulsa bile site çalışır.
+   ============================================================ */
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const FILE_OK = /^[A-Za-z0-9_-]+\.js$/;           // sadece aynı klasördeki .js dosyaları
+  const DEFAULT_TOOLS = [{ file: 'bina-hesaplayici.js', name: 'Bina Hesaplayıcı', on: false }];
+  const reg = window.ASH_ARACLAR = { info: {}, kaydet(i) { this.info[i.dosya] = i; } };
+  const loaded = {}, failed = {};
+  let loading = false;
+
+  const tools = () => { const l = (appData.cms || {}).tools; return Array.isArray(l) ? l : DEFAULT_TOOLS; };
+
+  function loadNext() {
+    if (loading) return;
+    const t = tools().find(t => t.on && FILE_OK.test(t.file) && !loaded[t.file] && !failed[t.file]);
+    if (!t) return;
+    loading = true; loaded[t.file] = 'bekliyor';
+    const s = document.createElement('script');
+    s.src = t.file + '?g=' + new Date().toISOString().slice(0, 10);
+    s.onload = () => { loaded[t.file] = 'ok'; loading = false; panel(); loadNext(); };
+    s.onerror = () => { delete loaded[t.file]; failed[t.file] = 1; loading = false; console.warn('Araç yüklenemedi:', t.file); panel(); loadNext(); };
+    document.body.append(s);
+  }
+
+  function order() {                                  // sekme sırası = listedeki sıra
+    const tabs = document.querySelector('.tabs');
+    tools().filter(t => t.on).forEach(t => {
+      const i = reg.info[t.file], b = i && tabs.querySelector('[data-id="' + i.sekme + '"]');
+      if (b) tabs.append(b);
+    });
+  }
+  function visibility() {                             // kapatılan aracın sekmesi hemen gizlenir
+    tools().forEach(t => {
+      const i = reg.info[t.file]; if (!i || t.on) return;
+      const b = document.querySelector('.tabs [data-id="' + i.sekme + '"]'); if (!b) return;
+      b.style.display = 'none';
+      const p = $(i.sekme);
+      if (p && p.classList.contains('active')) {
+        const first = [...document.querySelectorAll('.tabs .tab-btn')].find(x => x.style.display !== 'none');
+        if (first) first.click();
+      }
+    });
+  }
+
+  /* ---- Kurucu paneli ---- */
+  const box = document.createElement('div');
+  box.innerHTML = `
+    <h4 class="cms-h">🧰 Araç Yönetimi</h4>
+    <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:8px">Araç dosyasını GitHub'a yükledikten sonra buraya adını yazarak ekleyin. Kapattığınız aracın sekmesi hemen gizlenir.</p>
+    <div id="toolRows"></div>
+    <label style="margin-top:10px">➕ Yeni araç dosyası (örn: svs-hesaplayici.js)</label>
+    <input id="toolFile" placeholder="dosya-adi.js"><input id="toolName" placeholder="Görünen ad (örn: SvS Hesaplayıcı)">
+    <button class="btn-founder" id="toolAdd">➕ Aracı Ekle</button>`;
+  $('founderOnlyControls').append(box);
+
+  const founder = () => currentRole === 'founder';
+  function edit(fn, label) {
+    if (!founder()) return;
+    const c = appData.cms = appData.cms || {};
+    if (!Array.isArray(c.tools)) c.tools = DEFAULT_TOOLS.map(x => ({ ...x }));
+    fn(c.tools); cmsCommit(label);
+  }
+  const mk = (label, fn, cls = 'btn-ghost') => { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; return b; };
+
+  function panel() {
+    const rows = $('toolRows'); if (!rows) return;
+    rows.innerHTML = '';
+    tools().forEach((t, i) => {
+      const st = !t.on ? 'Kapalı' : failed[t.file] ? '⚠ Dosya bulunamadı (GitHub\'a yüklendi mi?)' : loaded[t.file] === 'ok' ? '✅ Çalışıyor' : '⏳ Yükleniyor';
+      const row = document.createElement('div'); row.className = 'cms-row';
+      row.innerHTML = `<span><strong>${esc(t.name)}</strong> <small>${esc(t.file)}</small><br><small>${st}</small></span>`;
+      const a = document.createElement('span');
+      a.append(
+        mk(t.on ? '⏸ Kapat' : '▶ Aç', () => edit(l => { l[i].on = !l[i].on; delete failed[l[i].file]; }, (t.on ? 'Araç kapatıldı: ' : 'Araç açıldı: ') + t.name)),
+        mk('▲', () => edit(l => { if (i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]]; }, 'Araç sırası değişti')),
+        mk('▼', () => edit(l => { if (i < l.length - 1) [l[i + 1], l[i]] = [l[i], l[i + 1]]; }, 'Araç sırası değişti')),
+        mk('🗑', () => { if (confirm('"' + t.name + '" listeden çıkarılsın mı? (Dosya GitHub\'da kalır.)')) edit(l => l.splice(i, 1), 'Araç listeden çıkarıldı: ' + t.name); }, 'btn-red'));
+      row.append(a); rows.append(row);
+    });
+    if (!tools().length) rows.innerHTML = '<small>Henüz araç yok.</small>';
+  }
+
+  $('toolAdd').onclick = () => {
+    const file = $('toolFile').value.trim(), name = $('toolName').value.trim();
+    if (!FILE_OK.test(file)) return alert('Dosya adı sadece harf, rakam, - ve _ içerebilir ve .js ile bitmeli. Örn: svs-hesaplayici.js');
+    if (!name) return alert('Görünen bir ad yazın.');
+    if (tools().some(t => t.file === file)) return alert('Bu dosya zaten listede.');
+    delete failed[file];
+    edit(l => l.push({ file, name, on: true }), 'Araç eklendi: ' + name);
+    $('toolFile').value = ''; $('toolName').value = '';
+  };
+
+  const prev = renderAll;
+  renderAll = function () { prev(); loadNext(); order(); visibility(); panel(); };
+  renderAll();
+})();
+</script>
 </body>
 </html>
