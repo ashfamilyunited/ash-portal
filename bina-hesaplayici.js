@@ -221,18 +221,23 @@
     update();
   }
 
-  // 1) Yeni Araç Yönetim Sistemine Kayıt (Eğer mevcutsa)
+  // 1) Yeni Araç Yönetim Sistemine Kayıt (Ana sistem varsa bu kullanılır, ekstra sekme açılmaz)
   window.ASH_TOOLS = window.ASH_TOOLS || {};
   window.ASH_TOOLS[TOOL_ID] = { id: TOOL_ID, title: TAB_LABEL, render: renderUI };
   if (typeof window.registerAshTool === "function") {
     window.registerAshTool(TOOL_ID, TAB_LABEL, renderUI);
   }
 
-  // 2) Mevcut Portal Sekme Menüsüne Otomatik Entegrasyon (Tak-Çalıştır)
+  // 2) Sadece bağımsız modda (Araç Yönetimi kapsayıcısı yoksa) güvenli sekme oluşturma
   function autoMountToPortal() {
     const directBox = document.getElementById("tool-" + TOOL_ID) || document.getElementById("bina-hesaplayici-root");
     if (directBox) {
       renderUI(directBox);
+      return;
+    }
+
+    // Ana sistemin kendi sekmeleri yönettiği durumlarda mevcut içerik kutularını ASLA gizleme
+    if (typeof window.registerAshTool === "function" || document.querySelector("[data-tool-id]")) {
       return;
     }
 
@@ -249,17 +254,26 @@
     const panel = document.createElement("div");
     panel.id = "ash-panel-" + TOOL_ID;
     panel.style.display = "none";
-    const mainContainer = navBar.parentElement || document.body;
-    mainContainer.appendChild(panel);
+
+    // Mevcut sekme panellerini bul (sadece gerçek sekme içeriklerini yönet, modalları veya tüm sayfayı gizleme)
+    const contentPanels = Array.from(document.querySelectorAll(".tab-content, .tab-pane, [data-tab-panel]"));
+    const targetParent = contentPanels.length > 0 ? contentPanels[0].parentElement : (navBar.parentElement || document.body);
+    targetParent.appendChild(panel);
     renderUI(panel);
+
+    const hiddenByUs = new Set();
 
     newTab.addEventListener("click", function (e) {
       e.preventDefault();
       Array.from(navBar.children).forEach(b => b.classList.remove("active"));
       newTab.classList.add("active");
-      Array.from(mainContainer.children).forEach(sec => {
-        if (sec !== navBar && sec.tagName !== "HEADER" && sec.tagName !== "NAV") {
+
+      const siblings = contentPanels.length > 0 ? contentPanels : Array.from(targetParent.children);
+      siblings.forEach(sec => {
+        if (sec !== panel && sec !== navBar && sec.tagName !== "HEADER" && sec.tagName !== "NAV" && sec.style.display !== "none") {
+          sec.dataset.ashPrevDisplay = sec.style.display || "";
           sec.style.display = "none";
+          hiddenByUs.add(sec);
         }
       });
       panel.style.display = "block";
@@ -270,6 +284,12 @@
         btn.addEventListener("click", () => {
           newTab.classList.remove("active");
           panel.style.display = "none";
+          // Gizlenen tüm eski bölümleri orijinal görünümüne geri döndür
+          hiddenByUs.forEach(sec => {
+            sec.style.display = sec.dataset.ashPrevDisplay || "";
+            delete sec.dataset.ashPrevDisplay;
+          });
+          hiddenByUs.clear();
         });
       }
     });
